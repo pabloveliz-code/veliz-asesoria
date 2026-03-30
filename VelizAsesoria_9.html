@@ -1,0 +1,1333 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Asesor.ia Véliz | Pablo Pérez García</title>
+<link href="https://fonts.googleapis.com/css2?family=Helvetica+Neue:wght@300;400;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Helvetica+Neue:wght@300;400;700&display=swap');
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#000;
+  --s1:#0a0a0a;
+  --s2:#111;
+  --s3:#1a1a1a;
+  --s4:#222;
+  --border:#2a2a2a;
+  --border2:#333;
+  --text:#fff;
+  --muted:#888;
+  --muted2:#555;
+  --red:#ff1a1a;
+  --green:#00e64d;
+  --blue:#0066ff;
+  --purple:rgba(80,0,180,0.35);
+  --purple-solid:#5000b4;
+  --white:#fff;
+}
+html,body{background:var(--bg);color:var(--text);font-family:'Helvetica Neue',Helvetica,Arial,sans-serif;font-size:13px;min-height:100vh;overflow-x:hidden}
+.app{display:grid;grid-template-columns:230px 1fr;min-height:100vh}
+
+/* ─ SIDEBAR ─ */
+.sidebar{background:var(--s1);border-right:1px solid var(--border);display:flex;flex-direction:column;position:sticky;top:0;height:100vh;overflow-y:auto}
+.logo-block{padding:24px 20px 20px;border-bottom:1px solid var(--border)}
+.logo-main{font-size:18px;font-weight:700;letter-spacing:-0.5px;line-height:1.1}
+.logo-main span{font-weight:300;font-style:italic}
+.logo-sub{font-size:10px;font-weight:400;color:var(--muted);margin-top:5px;letter-spacing:0.05em}
+.nav{padding:14px 0;flex:1}
+.nav-section{font-size:9px;font-weight:700;color:var(--muted2);letter-spacing:0.15em;text-transform:uppercase;padding:12px 20px 5px}
+.nav-item{display:flex;align-items:center;gap:10px;padding:10px 20px;cursor:pointer;color:var(--muted);font-size:12px;font-weight:400;transition:all 0.1s;border-left:2px solid transparent;user-select:none}
+.nav-item:hover{color:var(--text);background:var(--s2)}
+.nav-item.active{color:var(--white);border-left-color:var(--white);background:var(--purple);font-weight:700}
+.nav-item .ni{width:5px;height:5px;border-radius:50%;background:currentColor;flex-shrink:0}
+.nav-badge{background:var(--red);color:#fff;font-size:9px;font-weight:700;padding:1px 6px;border-radius:8px;margin-left:auto}
+.nav-new{background:var(--blue);color:#fff;font-size:9px;font-weight:700;padding:1px 6px;border-radius:8px;margin-left:auto}
+.sidebar-meta{padding:14px 20px;border-top:1px solid var(--border);font-size:10px;color:var(--muted2);line-height:2}
+.sidebar-meta b{color:var(--muted);font-weight:700}
+
+/* ─ MAIN ─ */
+.main{display:flex;flex-direction:column}
+.topbar{display:flex;align-items:center;justify-content:space-between;padding:14px 28px;border-bottom:1px solid var(--border);background:var(--s1);position:sticky;top:0;z-index:50}
+.topbar-title{font-size:15px;font-weight:700;letter-spacing:-0.3px}
+.alert-pill{background:rgba(255,26,26,0.1);border:1px solid rgba(255,26,26,0.4);color:var(--red);padding:5px 14px;border-radius:20px;font-size:11px;font-weight:700;animation:pulse 2s ease-in-out infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:0.5}}
+.content{padding:28px;flex:1}
+
+/* ─ PANELS ─ */
+.panel{display:none}.panel.active{display:block}
+
+/* ─ KPI ─ */
+.kpi-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:24px}
+.kpi{background:var(--s1);border:1px solid var(--border);border-radius:8px;padding:16px 18px}
+.kpi-label{font-size:10px;font-weight:700;color:var(--muted);letter-spacing:0.08em;text-transform:uppercase;margin-bottom:8px;display:flex;align-items:center;gap:5px}
+.kpi-val{font-size:26px;font-weight:700;letter-spacing:-1px}
+.kpi-val.g{color:var(--green)}.kpi-val.r{color:var(--red)}.kpi-val.b{color:var(--blue)}.kpi-val.w{color:#fff}
+.kpi-sub{font-size:10px;color:var(--muted2);margin-top:3px;font-weight:400}
+
+/* ─ CHARTS ─ */
+.charts-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:24px}
+.chart-card{background:var(--s1);border:1px solid var(--border);border-radius:8px;padding:18px}
+.chart-card.full{grid-column:1/-1}
+.chart-title{font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:0.08em;margin-bottom:14px;display:flex;align-items:center;gap:6px}
+.chart-wrap{position:relative}
+
+/* ─ MODELOS CARDS ─ */
+.mod-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:24px}
+.mod{background:var(--s1);border:1px solid var(--border);border-radius:8px;padding:16px 18px}
+.mod-code{font-size:9px;font-weight:700;color:var(--muted2);letter-spacing:0.12em;text-transform:uppercase;margin-bottom:3px}
+.mod-name{font-size:11px;font-weight:400;color:var(--muted);margin-bottom:10px;display:flex;align-items:center;gap:5px}
+.mod-val{font-size:28px;font-weight:700;letter-spacing:-1px;color:#fff}
+.mod-val.r{color:var(--red)}
+.mod-sub{font-size:10px;color:var(--muted2);margin-top:3px}
+
+/* ─ SECTION HEADER ─ */
+.sh{display:flex;align-items:center;gap:10px;margin-bottom:14px}
+.sh-t{font-size:10px;font-weight:700;color:var(--muted);letter-spacing:0.12em;text-transform:uppercase;white-space:nowrap}
+.sh-l{flex:1;height:1px;background:var(--border)}
+
+/* ─ PLAZOS ─ */
+.plazo-wrap{background:var(--s1);border:1px solid var(--border);border-radius:8px;overflow:hidden;margin-bottom:24px}
+.plazo-row{display:grid;grid-template-columns:90px 1fr 1fr 120px;align-items:center;padding:11px 16px;border-bottom:1px solid var(--border);font-size:12px}
+.plazo-row:last-child{border-bottom:none}
+.plazo-row.h{background:var(--s2);font-size:9px;font-weight:700;color:var(--muted2);letter-spacing:0.1em;text-transform:uppercase}
+.chip{font-size:9px;font-weight:700;padding:3px 10px;border-radius:10px;display:inline-block;letter-spacing:0.05em}
+.chip-r{background:rgba(255,26,26,0.12);color:var(--red);border:1px solid rgba(255,26,26,0.3)}
+.chip-m{background:var(--s3);color:var(--muted);border:1px solid var(--border)}
+.chip-g{background:rgba(0,230,77,0.1);color:var(--green);border:1px solid rgba(0,230,77,0.25)}
+
+/* ─ TABLE ─ */
+.tbl-wrap{background:var(--s1);border:1px solid var(--border);border-radius:8px;overflow:hidden;margin-bottom:14px}
+.tbl-head{display:flex;align-items:center;justify-content:space-between;padding:14px 18px;border-bottom:1px solid var(--border)}
+.tbl-title{font-size:12px;font-weight:700}
+.tbl-actions{display:flex;gap:8px}
+table{width:100%;border-collapse:collapse}
+th{text-align:left;padding:9px 13px;font-size:9px;font-weight:700;color:var(--muted2);letter-spacing:0.1em;text-transform:uppercase;border-bottom:1px solid var(--border)}
+td{padding:10px 13px;border-bottom:1px solid var(--border);font-size:12px;font-weight:400;vertical-align:middle}
+tr:last-child td{border-bottom:none}
+tr:hover td{background:rgba(255,255,255,0.02)}
+.tm{font-family:monospace;color:#ccc;font-size:11px}
+.cg{color:var(--green);font-weight:700}
+.cr{color:var(--red)}
+.cm{color:var(--muted)}
+.badge{font-size:9px;font-weight:700;padding:2px 8px;border-radius:8px}
+.b-es{background:rgba(0,102,255,0.12);color:var(--blue);border:1px solid rgba(0,102,255,0.25)}
+.b-ue{background:rgba(0,230,77,0.1);color:var(--green);border:1px solid rgba(0,230,77,0.2)}
+.b-ext{background:rgba(255,184,0,0.1);color:#ffb800;border:1px solid rgba(255,184,0,0.2)}
+
+/* ─ TOTALES BAR ─ */
+.tot-bar{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:8px}
+.tot-item{background:var(--s1);border:1px solid var(--border);border-radius:7px;padding:11px 14px}
+.tot-item .tl{font-size:9px;font-weight:700;color:var(--muted2);text-transform:uppercase;letter-spacing:0.08em;margin-bottom:4px;display:flex;align-items:center;gap:4px}
+.tot-item .tv{font-size:17px;font-weight:700;letter-spacing:-0.5px}
+
+/* ─ BOTONES ─ */
+.btn{padding:7px 15px;border-radius:6px;font-family:'Helvetica Neue',Helvetica,Arial,sans-serif;font-size:11px;font-weight:700;cursor:pointer;transition:all 0.1s;border:1px solid var(--border);letter-spacing:0.03em}
+.btn-w{background:#fff;color:#000;border-color:#fff}
+.btn-w:hover{opacity:0.85}
+.btn-g{background:transparent;color:var(--muted);border-color:var(--border)}
+.btn-g:hover{color:#fff;background:var(--s3)}
+.btn-r{background:rgba(255,26,26,0.1);color:var(--red);border-color:rgba(255,26,26,0.25);padding:4px 9px;font-size:10px}
+.btn-blue{background:rgba(0,102,255,0.12);color:var(--blue);border-color:rgba(0,102,255,0.3)}
+.btn-blue:hover{background:rgba(0,102,255,0.2)}
+
+/* ─ TRIM TABS ─ */
+.ttabs{display:flex;gap:5px;margin-bottom:18px}
+.tt{padding:6px 16px;border-radius:16px;font-size:11px;font-weight:700;cursor:pointer;border:1px solid var(--border);color:var(--muted);background:transparent;font-family:'Helvetica Neue',Helvetica,Arial,sans-serif;transition:all 0.1s;letter-spacing:0.03em}
+.tt.active{background:#fff;color:#000;border-color:#fff}
+.tt:hover:not(.active){color:#fff;background:var(--s3)}
+
+/* ─ INFO TOOLTIP ─ */
+.info-btn{display:inline-flex;align-items:center;justify-content:center;width:14px;height:14px;border-radius:50%;background:var(--s3);border:1px solid var(--border2);color:var(--muted);font-size:8px;font-weight:700;cursor:help;flex-shrink:0;position:relative;vertical-align:middle;margin-left:3px}
+.info-btn::after{content:attr(data-tip);position:absolute;bottom:calc(100% + 8px);left:50%;transform:translateX(-50%);background:#1a1a1a;border:1px solid var(--border2);color:#ccc;font-size:11px;font-weight:400;line-height:1.5;padding:10px 14px;border-radius:8px;width:260px;white-space:normal;opacity:0;pointer-events:none;transition:opacity 0.15s;z-index:999;font-family:'Helvetica Neue',Helvetica,Arial,sans-serif}
+.info-btn:hover::after{opacity:1}
+
+/* ─ UPLOAD ─ */
+.upload-tabs{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:18px}
+.utab{border:2px dashed var(--border2);border-radius:10px;padding:28px 20px;text-align:center;cursor:pointer;transition:all 0.15s;position:relative}
+.utab:hover,.utab.drag{border-color:#fff;background:rgba(255,255,255,0.03)}
+.utab-icon{font-size:28px;margin-bottom:8px;opacity:0.5}
+.utab-title{font-size:13px;font-weight:700;margin-bottom:4px}
+.utab-sub{font-size:11px;color:var(--muted);line-height:1.5}
+.utab.ing-zone{border-color:rgba(0,230,77,0.3)}
+.utab.ing-zone:hover{border-color:var(--green)}
+.utab.gas-zone{border-color:rgba(255,26,26,0.3)}
+.utab.gas-zone:hover{border-color:var(--red)}
+.file-input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%}
+.proc-bar{display:none;align-items:center;gap:10px;padding:12px 16px;background:rgba(0,102,255,0.07);border:1px solid rgba(0,102,255,0.2);border-radius:7px;margin-bottom:12px;font-size:12px;color:var(--blue)}
+.proc-bar.show{display:flex}
+.spin{width:14px;height:14px;border:2px solid rgba(0,102,255,0.2);border-top-color:var(--blue);border-radius:50%;animation:sp 0.6s linear infinite;flex-shrink:0}
+@keyframes sp{to{transform:rotate(360deg)}}
+.parsed-card{background:var(--s2);border:1px solid var(--border2);border-radius:8px;padding:16px;margin-bottom:10px}
+.pc-hd{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.pc-file{font-size:11px;font-weight:700;color:var(--blue)}
+.pc-ok{font-size:9px;font-weight:700;background:rgba(0,230,77,0.1);color:var(--green);border:1px solid rgba(0,230,77,0.2);padding:2px 8px;border-radius:8px}
+.pc-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:10px}
+.pcf-label{font-size:9px;font-weight:700;color:var(--muted2);text-transform:uppercase;letter-spacing:0.08em;margin-bottom:2px}
+.pcf-val{font-size:12px;font-weight:700}
+.pcf-val.hi{color:#fff;font-family:monospace}
+.pc-actions{display:flex;gap:8px;padding-top:10px;border-top:1px solid var(--border)}
+
+/* ─ MODAL ─ */
+.overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.82);z-index:200;align-items:center;justify-content:center;backdrop-filter:blur(8px)}
+.overlay.open{display:flex}
+.modal{background:var(--s1);border:1px solid var(--border2);border-radius:12px;padding:28px;width:540px;max-width:92vw;max-height:90vh;overflow-y:auto}
+.modal-title{font-size:16px;font-weight:700;margin-bottom:20px;letter-spacing:-0.3px}
+.fg{display:grid;grid-template-columns:1fr 1fr;gap:11px}
+.fg-full{grid-column:1/-1}
+.fl{display:flex;flex-direction:column;gap:5px}
+label{font-size:9px;font-weight:700;color:var(--muted2);letter-spacing:0.1em;text-transform:uppercase}
+input,select,textarea{background:var(--s2);border:1px solid var(--border2);border-radius:6px;padding:9px 11px;color:#fff;font-family:'Helvetica Neue',Helvetica,Arial,sans-serif;font-size:12px;outline:none;width:100%;transition:border-color 0.1s}
+input:focus,select:focus{border-color:#fff}
+select option{background:var(--s2)}
+.calc-box{background:var(--s2);border:1px solid var(--border);border-radius:7px;padding:12px;grid-column:1/-1}
+.cr2{display:flex;justify-content:space-between;font-size:11px;padding:3px 0;color:var(--muted)}
+.cr2.tot{border-top:1px solid var(--border);padding-top:8px;margin-top:4px;font-size:14px;font-weight:700;color:#fff}
+.mfooter{display:flex;gap:10px;justify-content:flex-end;margin-top:20px;padding-top:16px;border-top:1px solid var(--border)}
+
+/* ─ FACTURA PREVIEW ─ */
+.fact-container{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.fact-form{display:flex;flex-direction:column;gap:9px}
+.fact-preview{background:#fff;color:#111;border-radius:8px;padding:28px;font-family:'Helvetica Neue',Helvetica,Arial,sans-serif;min-height:480px}
+.fp-top{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:24px}
+.fp-brand{font-size:20px;font-weight:700;color:#000;letter-spacing:-0.5px;line-height:1.1}
+.fp-brand-mi{font-weight:300;font-style:italic}
+.fp-meta{text-align:right;font-size:10px;color:#666;line-height:1.8}
+.fp-meta strong{color:#000;font-weight:700}
+.fp-divider{height:1px;background:#e0e0e0;margin-bottom:16px}
+.fp-parties{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:20px}
+.fp-pl{font-size:8px;font-weight:700;letter-spacing:0.12em;text-transform:uppercase;color:#999;margin-bottom:5px}
+.fp-pn{font-size:13px;font-weight:700;color:#000}
+.fp-pi{font-size:10px;color:#555;line-height:1.7;margin-top:2px}
+.fp-items{width:100%;border-collapse:collapse;margin-bottom:14px}
+.fp-items th{font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:0.08em;color:#999;padding:7px 0;border-bottom:2px solid #000;text-align:left}
+.fp-items td{padding:10px 0;font-size:11px;border-bottom:1px solid #f0f0f0;vertical-align:top}
+.fp-tots{width:200px;margin-left:auto}
+.fp-tr{display:flex;justify-content:space-between;font-size:11px;padding:3px 0;color:#555}
+.fp-tr.final{border-top:2px solid #000;padding-top:7px;margin-top:4px;font-size:14px;font-weight:700;color:#000}
+.fp-foot{margin-top:20px;padding-top:12px;border-top:1px solid #eee;font-size:9px;color:#bbb;text-align:center}
+.fp-iban{font-size:11px;font-weight:700;color:#555;margin-top:3px}
+
+/* ─ DECLARACIONES ─ */
+.decl-total-box{background:var(--s1);border:1px solid rgba(255,26,26,0.3);border-radius:8px;padding:18px 22px;display:flex;justify-content:space-between;align-items:center;margin-bottom:16px}
+.dtb-l{font-size:11px;font-weight:400;color:var(--muted)}
+.dtb-amount{font-size:32px;font-weight:700;color:var(--red);letter-spacing:-1px;margin-top:3px}
+.dtb-deadline{font-size:10px;color:var(--muted2);margin-top:2px}
+.decl-card{background:var(--s1);border:1px solid var(--border);border-radius:8px;padding:20px;margin-bottom:12px}
+.dc-code{font-size:9px;font-weight:700;color:var(--muted2);letter-spacing:0.12em;text-transform:uppercase;margin-bottom:3px}
+.dc-title{font-size:16px;font-weight:700;margin-bottom:16px;letter-spacing:-0.3px}
+.dc-row{display:flex;justify-content:space-between;align-items:center;padding:9px 0;border-bottom:1px solid var(--border);font-size:12px}
+.dc-row:last-child{border-bottom:none}
+.dc-row.total{background:rgba(255,255,255,0.02);margin:0 -20px;padding:12px 20px;font-weight:700;font-size:14px}
+.dc-cas{font-size:9px;color:var(--muted2);font-family:monospace;margin-left:6px}
+.dc-num{font-family:monospace;font-size:15px;font-weight:700}
+.dc-num.pos{color:var(--red)}.dc-num.neg{color:var(--green)}.dc-num.neu{color:var(--blue)}
+
+/* ─ GUIA PASO A PASO ─ */
+.guide-step{background:var(--s1);border:1px solid var(--border);border-radius:8px;padding:18px 20px;margin-bottom:10px;display:flex;gap:16px;align-items:flex-start}
+.gs-num{width:32px;height:32px;border-radius:50%;background:#fff;color:#000;font-size:14px;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.gs-body{}
+.gs-title{font-size:13px;font-weight:700;margin-bottom:5px}
+.gs-desc{font-size:11px;color:var(--muted);line-height:1.7}
+.gs-desc a{color:var(--blue);text-decoration:underline}
+
+/* ─ ALERT ─ */
+.alert{padding:10px 14px;border-radius:7px;font-size:11px;line-height:1.6;margin-bottom:14px}
+.alert-b{background:rgba(0,102,255,0.07);border:1px solid rgba(0,102,255,0.2);color:#6699ff}
+.alert-r{background:rgba(255,26,26,0.07);border:1px solid rgba(255,26,26,0.2);color:#ff6666}
+.alert-y{background:rgba(255,184,0,0.08);border:1px solid rgba(255,184,0,0.25);color:#ffb800}
+.alert-g{background:rgba(0,230,77,0.07);border:1px solid rgba(0,230,77,0.2);color:#33ff77}
+
+/* ─ EMPTY ─ */
+.empty{text-align:center;padding:32px;color:var(--muted2)}
+.empty-ico{font-size:24px;margin-bottom:8px;opacity:0.35}
+.empty-t{font-size:12px;font-weight:700;color:var(--muted)}
+
+/* ─ FADE OUT ─ */
+@keyframes fadeOut{0%{opacity:1}70%{opacity:1}100%{opacity:0}}
+
+/* ─ SCROLLBAR ─ */
+::-webkit-scrollbar{width:5px;height:5px}
+::-webkit-scrollbar-track{background:var(--bg)}
+::-webkit-scrollbar-thumb{background:var(--s4);border-radius:3px}
+</style>
+</head>
+<body>
+<div class="app">
+
+<!-- SIDEBAR -->
+<aside class="sidebar">
+  <div class="logo-block" style="padding:20px 18px 16px;border-bottom:1px solid var(--border)"><div style="line-height:1.15"><div style="font-size:26px;font-weight:700;letter-spacing:0.04em;color:#fff">VÉLIZ</div><div style="font-size:9px;font-weight:700;letter-spacing:0.25em;color:rgba(255,255,255,0.28);text-transform:uppercase;margin-top:3px">ASESOR.IA</div></div><div style="font-size:10px;color:rgba(255,255,255,0.28);margin-top:10px">Pablo Pérez García · NIF 71965715A</div></div>
+  <nav class="nav">
+    <div class="nav-item active" onclick="go('dashboard',this)"><div class="ni"></div>Dashboard</div>
+    <div class="nav-section">Registros</div>
+    <div class="nav-item" onclick="go('subir',this)"><div class="ni"></div>Subir facturas PDF <span class="nav-new">IA</span></div>
+    <div class="nav-item" onclick="go('ingresos',this)"><div class="ni"></div>Ingresos</div>
+    <div class="nav-item" onclick="go('gastos',this)"><div class="ni"></div>Gastos</div>
+    <div class="nav-section">Facturación</div>
+    <div class="nav-item" onclick="go('emitir',this)"><div class="ni"></div>Crear factura PDF</div>
+    <div class="nav-section">Hacienda</div>
+    <div class="nav-item" onclick="go('declaraciones',this)"><div class="ni"></div>Declaraciones <span class="nav-badge">!</span></div>
+    <div class="nav-item" onclick="go('guia',this)"><div class="ni"></div>Guía paso a paso</div>
+  </nav>
+  <div class="sidebar-meta">
+    <div><b>IVA</b> Régimen general</div>
+    <div><b>IRPF</b> Est. directa simp.</div>
+    <div><b>IAE</b> 844 · 899</div>
+    <div><b>Trimestre</b> Q1 — en 22 días</div>
+  </div>
+</aside>
+
+<!-- MAIN -->
+<main class="main">
+  <div class="topbar">
+    <div class="topbar-title" id="page-title">Dashboard</div>
+    <div class="alert-pill">⚠ Q1 → 20 Abril 2026</div>
+  </div>
+  <div class="content">
+
+    <!-- DASHBOARD -->
+    <div class="panel active" id="panel-dashboard">
+      <div class="kpi-grid">
+        <div class="kpi">
+          <div class="kpi-label">Ingresos Q1 <span class="info-btn" data-tip="La base imponible de todo lo que has facturado este trimestre. Es el dinero que cobras ANTES de añadir el IVA. Es tu 'trabajo real' valorado en euros.">i</span></div>
+          <div class="kpi-val g" id="k-ing">0 €</div>
+          <div class="kpi-sub">Base imponible facturada</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-label">Gastos Q1 <span class="info-btn" data-tip="Todo lo que has gastado para poder trabajar este trimestre y que Hacienda te permite descontar. Ej: ordenadores, software, colaboradores. Esto reduce lo que pagas de IRPF.">i</span></div>
+          <div class="kpi-val r" id="k-gas">0 €</div>
+          <div class="kpi-sub">Base deducible</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-label">Beneficio neto <span class="info-btn" data-tip="Lo que te queda después de restar tus gastos a tus ingresos. Sobre este número calcula Hacienda lo que debes pagar de IRPF. Cuantos más gastos deducibles tengas, menos pagas.">i</span></div>
+          <div class="kpi-val b" id="k-ben">0 €</div>
+          <div class="kpi-sub">Ingresos − Gastos</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-label">Reservar ya <span class="info-btn" data-tip="Dinero que deberías tener ya apartado para pagar a Hacienda. La regla del 30% es una estimación segura. Si lo juntas cada mes no te llevará ningún susto en abril.">i</span></div>
+          <div class="kpi-val w" id="k-res">0 €</div>
+          <div class="kpi-sub">30% del beneficio — apartar</div>
+        </div>
+      </div>
+
+      <div class="sh"><div class="sh-t">Modelos a pagar — Q1 2026</div><div class="sh-l"></div></div>
+      <div class="mod-grid">
+        <div class="mod">
+          <div class="mod-code">Modelo 303</div>
+          <div class="mod-name">IVA — liquidación <span class="info-btn" data-tip="El IVA que cobraste a tus clientes (repercutido) menos el IVA que pagaste a tus proveedores (soportado). La diferencia es lo que debes a Hacienda. Si soportaste más del que cobraste, Hacienda te devuelve.">i</span></div>
+          <div class="mod-val r" id="m303">0 €</div>
+          <div class="mod-sub">Repercutido − soportado</div>
+        </div>
+        <div class="mod">
+          <div class="mod-code">Modelo 130</div>
+          <div class="mod-name">IRPF — fraccionado <span class="info-btn" data-tip="Un pago adelantado de tu impuesto de la renta. El 20% de tu beneficio neto lo pagas ahora, cada trimestre. Así no te llega una factura gigante en junio de la declaración anual.">i</span></div>
+          <div class="mod-val" id="m130">0 €</div>
+          <div class="mod-sub">20% sobre beneficio neto</div>
+        </div>
+        <div class="mod">
+          <div class="mod-code">Modelo 111</div>
+          <div class="mod-name">Retenciones <span class="info-btn" data-tip="Cuando pagas a un colaborador autónomo y él te pone retención en su factura, tú retienes ese dinero y se lo ingresas a Hacienda en su nombre. Es como si fueras el intermediario del IRPF de tus colaboradores.">i</span></div>
+          <div class="mod-val" id="m111">0 €</div>
+          <div class="mod-sub">IRPF retenido a colaboradores</div>
+        </div>
+      </div>
+
+      <div class="sh"><div class="sh-t">Análisis trimestral</div><div class="sh-l"></div></div>
+      <div class="charts-grid" style="grid-template-columns:1fr;">
+        <div class="chart-card">
+          <div class="chart-title">Ingresos vs Gastos Q1</div>
+          <div class="chart-wrap" style="height:200px"><canvas id="chart-ing-gas"></canvas></div>
+        </div>
+
+        <div class="chart-card full">
+          <div class="chart-title">Evolución mensual ingresos 2026</div>
+          <div class="chart-wrap" style="height:180px"><canvas id="chart-mensual"></canvas></div>
+        </div>
+      </div>
+
+      <div class="sh"><div class="sh-t">Calendario fiscal 2026</div><div class="sh-l"></div></div>
+      <div class="plazo-wrap">
+        <div class="plazo-row h"><div>Trimestre</div><div>Plazo</div><div>Modelos</div><div>Estado</div></div>
+        <div class="plazo-row"><div style="font-weight:700">Q1 2026</div><div>1–20 Abril 2026</div><div class="cm">303 · 130 · 111</div><div><span class="chip chip-r">⚠ 22 días</span></div></div>
+        <div class="plazo-row"><div style="font-weight:700">Q2 2026</div><div>1–20 Julio 2026</div><div class="cm">303 · 130 · 111</div><div><span class="chip chip-m">Pendiente</span></div></div>
+        <div class="plazo-row"><div style="font-weight:700">Q3 2026</div><div>1–20 Oct 2026</div><div class="cm">303 · 130 · 111</div><div><span class="chip chip-m">Pendiente</span></div></div>
+        <div class="plazo-row"><div style="font-weight:700">Q4 2026</div><div>1–20 Ene 2027</div><div class="cm">303 · 130 · 111</div><div><span class="chip chip-m">Pendiente</span></div></div>
+      </div>
+    </div>
+
+    <!-- SUBIR PDF -->
+    <div class="panel" id="panel-subir">
+      <div class="alert alert-b">Sube tus PDFs según si son facturas que <strong>has emitido tú</strong> (ingresos) o facturas que <strong>has recibido</strong> de un proveedor (gastos). La app extrae los datos automáticamente.</div>
+      <div class="upload-tabs">
+        <div class="utab ing-zone">
+          <input type="file" class="file-input" accept=".pdf" multiple onchange="handleFiles(this.files,'ingreso')">
+          <div class="utab-icon">↑</div>
+          <div class="utab-title" style="color:var(--green)">Facturas emitidas</div>
+          <div class="utab-sub">Facturas que TÚ has enviado a tus clientes<br>Arrastra o haz clic</div>
+        </div>
+        <div class="utab gas-zone">
+          <input type="file" class="file-input" accept=".pdf" multiple onchange="handleFiles(this.files,'gasto')">
+          <div class="utab-icon">↓</div>
+          <div class="utab-title" style="color:var(--red)">Facturas recibidas</div>
+          <div class="utab-sub">Facturas que han enviado tus proveedores<br>Arrastra o haz clic</div>
+        </div>
+      </div>
+      <div class="proc-bar" id="proc-bar"><div class="spin"></div><span id="proc-txt">Leyendo PDF...</span></div>
+      <div id="parsed-zone"></div>
+    </div>
+
+    <!-- INGRESOS -->
+    <div class="panel" id="panel-ingresos">
+      <div class="ttabs">
+        <button class="tt active" onclick="setQ('ing','Q1',this)">Q1 2026</button>
+        <button class="tt" onclick="setQ('ing','Q2',this)">Q2 2026</button>
+        <button class="tt" onclick="setQ('ing','Q3',this)">Q3 2026</button>
+        <button class="tt" onclick="setQ('ing','Q4',this)">Q4 2026</button>
+      </div>
+      <div class="tbl-wrap">
+        <div class="tbl-head">
+          <div class="tbl-title">Facturas emitidas <span class="info-btn" data-tip="Son las facturas que TÚ emites a tus clientes. El dinero que entra. La base imponible de estas facturas es tu 'ingreso fiscal' sobre el que se calcula el IRPF.">i</span></div>
+          <button class="btn btn-w" onclick="openM('ingreso')">+ Añadir manual</button>
+        </div>
+        <table><thead><tr><th>F. Factura</th><th>F. Subida</th><th>Nº</th><th>Cliente</th><th>Concepto</th><th>PDF</th><th>Tipo</th><th>Base € <span class="info-btn" data-tip="El precio de tu servicio sin IVA. Es lo que realmente cobras como autónomo. El IVA no es tuyo, lo recauds para Hacienda.">i</span></th><th>IVA €</th><th>Ret. € <span class="info-btn" data-tip="Si el cliente te aplica retención, descuenta ese % de tu factura y lo ingresa en Hacienda en tu nombre. Lo recuperas en la declaración de la renta.">i</span></th><th>Total €</th><th></th></tr></thead>
+        <tbody id="tb-ing"></tbody></table>
+      </div>
+      <div id="tot-ing"></div>
+    </div>
+
+    <!-- GASTOS -->
+    <div class="panel" id="panel-gastos">
+      <div class="ttabs">
+        <button class="tt active" onclick="setQ('gas','Q1',this)">Q1 2026</button>
+        <button class="tt" onclick="setQ('gas','Q2',this)">Q2 2026</button>
+        <button class="tt" onclick="setQ('gas','Q3',this)">Q3 2026</button>
+        <button class="tt" onclick="setQ('gas','Q4',this)">Q4 2026</button>
+      </div>
+      <div class="tbl-wrap">
+        <div class="tbl-head">
+          <div class="tbl-title">Gastos deducibles <span class="info-btn" data-tip="Son las facturas que TÚ recibes de tus proveedores. Solo son deducibles si están relacionados con tu actividad profesional. Reducen tu base de IRPF y el IVA soportado reduce lo que pagas en el 303.">i</span></div>
+          <button class="btn btn-w" onclick="openM('gasto')">+ Añadir manual</button>
+        </div>
+        <table><thead><tr><th>F. Factura</th><th>F. Subida</th><th>Nº</th><th>Proveedor</th><th>Concepto</th><th>PDF</th><th>Base € <span class="info-btn" data-tip="Lo que cuesta el servicio sin IVA. Esta cantidad se resta de tus ingresos para calcular el beneficio sobre el que pagas IRPF.">i</span></th><th>IVA% <span class="info-btn" data-tip="El IVA que el proveedor te cobra. Este IVA soportado se descuenta del IVA que tú has cobrado a tus clientes. Solo deduces el IVA si tienes la factura.">i</span></th><th>IVA €</th><th>Ret. €</th><th>Total €</th><th></th></tr></thead>
+        <tbody id="tb-gas"></tbody></table>
+      </div>
+      <div id="tot-gas"></div>
+    </div>
+
+    <!-- EMITIR -->
+    <div class="panel" id="panel-emitir">
+      <div class="alert alert-b">Crea tu factura profesional. Se genera un PDF listo para enviar a tu cliente y puedes guardarlo automáticamente como ingreso.</div>
+      <div class="fact-container">
+        <div class="fact-form">
+          <div class="fl"><label>Nº de factura</label><input id="f-num" placeholder="2026-007" oninput="prevFact()"></div>
+          <div class="fl"><label>Fecha</label><input type="date" id="f-fecha" oninput="prevFact()"></div>
+          <div class="fl"><label>Cliente — Nombre o empresa</label><input id="f-cn" placeholder="FMF Technology SL" oninput="prevFact()"></div>
+          <div class="fl"><label>Cliente — NIF / CIF</label><input id="f-cnif" placeholder="B90432501" oninput="prevFact()"></div>
+          <div class="fl"><label>Cliente — Dirección</label><input id="f-cdir" placeholder="Calle Astronomía 1, Sevilla" oninput="prevFact()"></div>
+          <div class="fl"><label>Concepto del servicio</label><input id="f-con" placeholder="Dirección de proyecto · Marzo 2026" oninput="prevFact()"></div>
+          <div class="fl"><label>Base imponible €</label><input type="number" id="f-base" placeholder="1500" oninput="prevFact()"></div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:9px">
+            <div class="fl"><label>IVA %</label><select id="f-iva" onchange="prevFact()"><option value="21">21%</option><option value="10">10%</option><option value="0">0% (sin IVA)</option></select></div>
+            <div class="fl"><label>Retención %</label><input type="number" id="f-ret" value="15" oninput="prevFact()"></div>
+          </div>
+          <div class="fl"><label>Descripción adicional</label><input id="f-desc" placeholder="Incluye: diseño, edición, gestión RRSS..." oninput="prevFact()"></div>
+          <button class="btn btn-w" style="padding:11px;font-size:13px" onclick="genPDF()">⬇ Descargar factura PDF</button>
+          <button class="btn btn-blue" onclick="saveAsIngreso()">+ Guardar como ingreso Q1</button>
+          <button class="btn btn-g" onclick="limpiarFactura()" style="margin-top:6px;width:100%">&#10005; Limpiar formulario</button>
+        </div>
+        <div>
+          <div class="sh"><div class="sh-t">Vista previa</div><div class="sh-l"></div></div>
+          <div class="fact-preview" id="fact-preview">
+            <div style="color:#bbb;text-align:center;padding-top:80px;font-size:12px">Rellena los datos →</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- DECLARACIONES -->
+    <div class="panel" id="panel-declaraciones">
+      <div class="ttabs">
+        <button class="tt active" onclick="setQ('decl','Q1',this)">Q1 2026</button>
+        <button class="tt" onclick="setQ('decl','Q2',this)">Q2 2026</button>
+        <button class="tt" onclick="setQ('decl','Q3',this)">Q3 2026</button>
+        <button class="tt" onclick="setQ('decl','Q4',this)">Q4 2026</button>
+      </div>
+      <div id="decl-body"></div>
+    </div>
+
+    <!-- GUIA -->
+    <div class="panel" id="panel-guia">
+      <div class="alert alert-b">Esta guía te explica exactamente cómo declarar tus impuestos en la web de Hacienda. Sigue los pasos en orden.</div>
+      <div class="sh"><div class="sh-t">Modelo 303 — IVA trimestral</div><div class="sh-l"></div></div>
+      <div class="guide-step"><div class="gs-num">1</div><div class="gs-body"><div class="gs-title">Entra en la sede electrónica de la AEAT</div><div class="gs-desc">Ve a <a href="https://sede.agenciatributaria.gob.es" target="_blank">sede.agenciatributaria.gob.es</a> y haz clic en <strong>"Acceder con Cl@ve"</strong> o con tu <strong>certificado digital</strong>. Es la misma forma en la que accediste antes para consultar tus datos.</div></div></div>
+      <div class="guide-step"><div class="gs-num">2</div><div class="gs-body"><div class="gs-title">Busca el Modelo 303</div><div class="gs-desc">En el buscador de la sede escribe <strong>"Modelo 303"</strong> o ve a <em>Trámites destacados → IVA → Modelo 303</em>. Haz clic en <strong>"Presentar declaración"</strong>.</div></div></div>
+      <div class="guide-step"><div class="gs-num">3</div><div class="gs-body"><div class="gs-title">Rellena las casillas clave</div><div class="gs-desc"><strong>Casilla 01:</strong> IVA repercutido (lo que ves en tu apartado de Declaraciones aquí arriba)<br><strong>Casilla 28:</strong> IVA soportado deducible (tus gastos con factura)<br><strong>Casilla 64:</strong> El resultado final (se calcula solo). Si es positivo pagas, si es negativo Hacienda te devuelve.</div></div></div>
+      <div class="guide-step"><div class="gs-num">4</div><div class="gs-body"><div class="gs-title">Confirma y paga</div><div class="gs-desc">Selecciona domiciliación bancaria o cargo en cuenta. Introduce tu IBAN <strong>ES05 3059 0024 8128 2729 3412</strong> para el cargo. Guarda el justificante en PDF.</div></div></div>
+
+      <div class="sh" style="margin-top:20px"><div class="sh-t">Modelo 130 — IRPF fraccionado</div><div class="sh-l"></div></div>
+      <div class="guide-step"><div class="gs-num">1</div><div class="gs-body"><div class="gs-title">Accede al Modelo 130 en la AEAT</div><div class="gs-desc">Misma web. Busca <strong>"Modelo 130"</strong> → <em>Presentar declaración</em>. Es el pago adelantado de tu impuesto de la renta.</div></div></div>
+      <div class="guide-step"><div class="gs-num">2</div><div class="gs-body"><div class="gs-title">Rellena las casillas</div><div class="gs-desc"><strong>Casilla 01:</strong> Ingresos totales del año hasta ahora (acumulado, no solo el trimestre)<br><strong>Casilla 02:</strong> Gastos totales del año<br><strong>Casilla 05:</strong> 20% del beneficio (se calcula solo)<br><strong>Casilla 07:</strong> Retenciones que te han hecho tus clientes (lo que aparece en tus facturas emitidas)<br><strong>Casilla 20:</strong> Resultado final a pagar.</div></div></div>
+      <div class="guide-step"><div class="gs-num">3</div><div class="gs-body"><div class="gs-title">Paga o presenta sin ingreso si el resultado es 0 o negativo</div><div class="gs-desc">Si las retenciones que te han aplicado ya cubren el 20%, el resultado puede ser 0 y no pagas nada. Pero <strong>igual tienes que presentarlo</strong> aunque sea con resultado 0.</div></div></div>
+
+      <div class="sh" style="margin-top:20px"><div class="sh-t">Modelo 111 — Retenciones a colaboradores</div><div class="sh-l"></div></div>
+      <div class="guide-step"><div class="gs-num">1</div><div class="gs-body"><div class="gs-title">Accede al Modelo 111</div><div class="gs-desc">Busca <strong>"Modelo 111"</strong> en la AEAT. Solo tienes que presentarlo si has pagado a alguien que te ha puesto retención en su factura (como Alberto o Leonardo en Q1).</div></div></div>
+      <div class="guide-step"><div class="gs-num">2</div><div class="gs-body"><div class="gs-title">Introduce los datos</div><div class="gs-desc">Número de perceptores (cuántos colaboradores te facturaron con retención) y la suma de las retenciones. Estos datos los tienes en tu sección de Gastos de esta app.</div></div></div>
+      <div class="guide-step"><div class="gs-num">3</div><div class="gs-body"><div class="gs-title">Presenta y guarda el justificante</div><div class="gs-desc">Guarda siempre los PDFs de justificante de cada modelo. Te recomiendo una carpeta en Google Drive llamada <strong>"Hacienda/2026/Q1"</strong> con todos los justificantes.</div></div></div>
+    </div>
+
+  </div>
+</main>
+</div>
+
+<!-- MODALES -->
+<div class="overlay" id="m-ingreso">
+  <div class="modal">
+    <div class="modal-title">Nueva factura emitida <span class="info-btn" data-tip="Factura que TÚ emites: tú eres el vendedor y tu cliente paga.">i</span></div>
+    <div class="fg">
+      <div class="fl"><label>Fecha</label><input type="date" id="i-f"></div>
+      <div class="fl"><label>Nº Factura</label><input id="i-n" placeholder="2026-007"></div>
+      <div class="fl fg-full"><label>Cliente</label><input id="i-c"></div>
+      <div class="fl fg-full"><label>Concepto</label><input id="i-con"></div>
+      <div class="fl"><label>Base imponible €</label><input type="number" id="i-b" oninput="cI()"></div>
+      <div class="fl"><label>Tipo cliente</label>
+        <select id="i-t" onchange="cI()">
+          <option value="ES">🇪🇸 España (IVA 21%)</option>
+          <option value="UE">🇪🇺 UE (sin IVA)</option>
+          <option value="EXT">🌍 Fuera UE (sin IVA)</option>
+        </select>
+      </div>
+      <div class="fl"><label>Retención IRPF %</label><input type="number" id="i-r" value="0" oninput="cI()"></div>
+      <div class="fl"><label>Trimestre</label><select id="i-q"><option>Q1</option><option>Q2</option><option>Q3</option><option>Q4</option></select></div>
+      <div class="calc-box">
+        <div class="cr2"><span>Base imponible <span class="info-btn" data-tip="El precio de tu servicio sin impuestos.">i</span></span><span id="ci-b">0,00 €</span></div>
+        <div class="cr2"><span>IVA repercutido <span class="info-btn" data-tip="El IVA que cobras a tu cliente. No es tuyo — lo recoges y lo entregas a Hacienda cada trimestre.">i</span></span><span id="ci-iv">0,00 €</span></div>
+        <div class="cr2"><span>Retención soportada <span class="info-btn" data-tip="El cliente te descuenta este % y lo ingresa en Hacienda. Lo recuperas en tu renta anual.">i</span></span><span id="ci-r" style="color:var(--red)">−0,00 €</span></div>
+        <div class="cr2 tot"><span>Total a cobrar</span><span id="ci-t">0,00 €</span></div>
+      </div>
+    </div>
+    <div class="mfooter"><button class="btn btn-g" onclick="closeM('ingreso')">Cancelar</button><button class="btn btn-w" onclick="sI()">Guardar factura</button></div>
+  </div>
+</div>
+
+<div class="overlay" id="m-gasto">
+  <div class="modal">
+    <div class="modal-title">Nueva factura recibida / Gasto <span class="info-btn" data-tip="Factura que TÚ recibes: el proveedor cobra y tú pagas. El IVA que pagas es 'soportado' y lo recuperas en el Modelo 303.">i</span></div>
+    <div class="fg">
+      <div class="fl"><label>Fecha</label><input type="date" id="g-f"></div>
+      <div class="fl"><label>Nº Factura</label><input id="g-n"></div>
+      <div class="fl fg-full"><label>Proveedor</label><input id="g-p"></div>
+      <div class="fl fg-full"><label>Concepto</label><input id="g-con"></div>
+      <div class="fl"><label>Base imponible €</label><input type="number" id="g-b" oninput="cG()"></div>
+      <div class="fl"><label>IVA % <span class="info-btn" data-tip="El IVA soportado: lo que el proveedor te cobra de impuesto. Este dinero lo recuperas descontándolo del IVA que tú has cobrado a tus clientes.">i</span></label>
+        <select id="g-iv" onchange="cG()"><option value="21">21%</option><option value="10">10%</option><option value="0">0% sin IVA</option></select>
+      </div>
+      <div class="fl"><label>Retención practicada % <span class="info-btn" data-tip="Si el proveedor es profesional autónomo y te pone retención, tú debes retener ese % e ingresarlo en Hacienda mediante el Modelo 111.">i</span></label><input type="number" id="g-r" value="0" oninput="cG()"></div>
+      <div class="fl"><label>Trimestre</label><select id="g-q"><option>Q1</option><option>Q2</option><option>Q3</option><option>Q4</option></select></div>
+      <div class="calc-box">
+        <div class="cr2"><span>Base deducible <span class="info-btn" data-tip="Esta cantidad reduce tu beneficio y por tanto tu IRPF.">i</span></span><span id="cg-b">0,00 €</span></div>
+        <div class="cr2"><span>IVA soportado deducible</span><span id="cg-iv">0,00 €</span></div>
+        <div class="cr2"><span>Retención a ingresar (M.111)</span><span id="cg-r" style="color:var(--green)">−0,00 €</span></div>
+        <div class="cr2 tot"><span>Total a pagar</span><span id="cg-t">0,00 €</span></div>
+      </div>
+    </div>
+    <div class="mfooter"><button class="btn btn-g" onclick="closeM('gasto')">Cancelar</button><button class="btn btn-w" onclick="sG()">Guardar gasto</button></div>
+  </div>
+</div>
+
+<script>
+if(window.pdfjsLib) pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+
+// ── STATE ──
+const KEY='veliz_v1';
+const store={_m:{},get(k){try{return localStorage.getItem(k);}catch(e){return this._m[k]||null;}},set(k,v){try{localStorage.setItem(k,v);}catch(e){this._m[k]=v;}},clear(){try{localStorage.clear();}catch(e){this._m={};}}};
+let S=JSON.parse(localStorage.getItem(KEY)||'null')||{ing:[],gas:[]};
+let Q={ing:'Q1',gas:'Q1',decl:'Q1'};
+let charts={};
+
+function save(){store.set(KEY,JSON.stringify(S));refresh();}
+
+// ── DATOS Q1 COMPLETOS ──
+function init(){
+  const VER='v7';if(store.get('veliz_ver')!==VER){store.clear();store.set('veliz_ver',VER);}else{const sv=JSON.parse(store.get(KEY)||'null');if(sv&&sv.ing&&sv.gas)S=sv;}
+  if(S.gas.length===0){
+    S.gas=[
+      {id:1,f:'2026-03-29',ff:'2026-03-28',num:'2821',prov:'Emilia Rodríguez (Taxi)',con:'Transporte taxi Sevilla',base:38.34,ip:10,iva:3.83,rp:0,ret:0,tot:42.17,q:'Q1'},
+      {id:2,f:'2026-03-29',ff:'2026-03-22',num:'003',prov:'Pablo F. Chacón',con:'Servicios marketing agencia Aura',base:1157.02,ip:21,iva:242.98,rp:0,ret:0,tot:1400,q:'Q1'},
+      {id:3,f:'2026-03-29',ff:'2026-03-09',num:'26.01.07',prov:'AG Santamaría Films',con:'Montaje edición 10 vídeos Adrián Villanueva',base:700,ip:21,iva:147,rp:7,ret:49,tot:798,q:'Q1'},
+      {id:4,f:'2026-03-29',ff:'2026-03-09',num:'000009',prov:'Leonardo Montenegro',con:'Edición Adrián Villanueva',base:160,ip:21,iva:33.6,rp:15,ret:24,tot:169.6,q:'Q1'},
+      {id:5,f:'2026-03-29',ff:'2026-03-09',num:'INV181798',prov:'Xolo Go — Rubén Trujillo',con:'Miniaturas Adrián Villanueva x10',base:300,ip:0,iva:0,rp:0,ret:0,tot:300,q:'Q1'},
+      {id:6,f:'2026-03-29',ff:'2026-03-08',num:'ES-080326',prov:'Grover Tech Rental',con:'Alquiler MacBook Pro 14" M4 — Marzo',base:74.30,ip:21,iva:15.60,rp:0,ret:0,tot:89.90,q:'Q1'},
+      {id:7,f:'2026-03-29',ff:'2026-03-04',num:'ZTJJCVPI-0004',prov:'Frame.io Inc.',con:'Suscripción Pro Feb–Mar 2026',base:13.22,ip:0,iva:0,rp:0,ret:0,tot:15,q:'Q1'},
+    ];
+  }
+  if(S.ing.length===0){
+    S.ing=[
+      {id:1,f:'2026-03-29',ff:'2026-03-29',num:'0006',cli:'FMF Technology SL',con:'Dirección de proyecto + gastos Sevilla — Marzo',tipo:'ES',base:1593.39,ip:21,iva:334.41,rp:15,ret:239.01,tot:1688.79,q:'Q1'},
+    ];
+  }
+  S.ing=S.ing.map(x=>{const d=String(x.num||'').replace(/\D/g,'');return{...x,num:d?String(parseInt(d,10)).padStart(4,'0'):'—'};});
+  S.gas=S.gas.map(x=>{const d=String(x.num||'').replace(/\D/g,'');return{...x,num:d?String(parseInt(d,10)).padStart(4,'0'):'—'};});
+  save();
+}
+
+// ── NAVEGACIÓN ──
+const TITLES={dashboard:'Dashboard',subir:'Subir facturas PDF',ingresos:'Ingresos',gastos:'Gastos',emitir:'Crear factura PDF',declaraciones:'Declaraciones',guia:'Guía paso a paso'};
+function go(id,el){
+  document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+  document.getElementById('panel-'+id).classList.add('active');
+  el.classList.add('active');
+  document.getElementById('page-title').textContent=TITLES[id];
+  if(id==='ingresos')rIng(Q.ing);
+  if(id==='gastos')rGas(Q.gas);
+  if(id==='declaraciones')rDecl(Q.decl);
+  if(id==='emitir'){document.getElementById('f-fecha').value=hoy();prevFact();}
+}
+function setQ(t,q,el){
+  Q[t]=q;
+  el.closest('.ttabs').querySelectorAll('.tt').forEach(b=>b.classList.remove('active'));
+  el.classList.add('active');
+  if(t==='ing')rIng(q);
+  if(t==='gas')rGas(q);
+  if(t==='decl')rDecl(q);
+}
+
+// ── RENDER INGRESOS ──
+function rIng(q){
+  const d=S.ing.filter(x=>x.q===q);
+  const tb=document.getElementById('tb-ing');
+  if(!d.length){tb.innerHTML=`<tr><td colspan="10"><div class="empty"><div class="empty-ico">↑</div><div class="empty-t">Sin ingresos en ${q}</div></div></td></tr>`;document.getElementById('tot-ing').innerHTML='';return;}
+  d.sort((a,b)=>{const na=parseInt((a.num||'0').replace(/\D/g,''))||0,nb=parseInt((b.num||'0').replace(/\D/g,''))||0;return nb!==na?nb-na:(b.ff||b.f||'').localeCompare(a.ff||a.f||'');});
+  tb.innerHTML=d.map(x=>`<tr>
+    <td class="cm">${fd(x.ff||x.f)}</td><td class="cm" style="color:var(--muted2);font-size:11px">${fd(x.f)}</td>
+    <td class="tm">${fmtNum(x.num)}</td><td>${cleanName(x.cli)}</td>
+    <td class="cm">${x.con||'-'}</td>
+    <td style="text-align:center">${x.blobUrl?'<a href="'+x.blobUrl+'" target="_blank" style="color:var(--blue);font-size:16px;text-decoration:none">&#128196;</a>':'<span style="color:var(--muted2)">-</span>'}</td>
+    <td><span class="badge b-${x.tipo.toLowerCase()}">${x.tipo}</span></td>
+    <td class="cg">${fm(x.base)}</td><td class="cm">${fm(x.iva)}</td>
+    <td class="cr">${x.ret>0?'−'+fm(x.ret):'—'}</td>
+    <td><strong>${fm(x.tot)}</strong></td>
+    <td><button class="btn btn-r" onclick="del('ing',${x.id})">✕</button></td>
+  </tr>`).join('');
+  const s=k=>d.reduce((a,x)=>a+x[k],0);
+  document.getElementById('tot-ing').innerHTML=`<div class="tot-bar">
+    <div class="tot-item"><div class="tl">Base total <span class="info-btn" data-tip="Suma de todas las bases imponibles de tus facturas emitidas. Este es tu ingreso fiscal.">i</span></div><div class="tv cg">${fm(s('base'))}</div></div>
+    <div class="tot-item"><div class="tl">IVA repercutido <span class="info-btn" data-tip="IVA que has cobrado a tus clientes y debes entregar a Hacienda.">i</span></div><div class="tv" style="color:var(--blue)">${fm(s('iva'))}</div></div>
+    <div class="tot-item"><div class="tl">Retenciones soportadas</div><div class="tv cr">${fm(s('ret'))}</div></div>
+    <div class="tot-item"><div class="tl">Total cobrado</div><div class="tv">${fm(s('tot'))}</div></div>
+  </div>`;
+}
+
+// ── RENDER GASTOS ──
+function rGas(q){
+  const d=S.gas.filter(x=>x.q===q);
+  const tb=document.getElementById('tb-gas');
+  if(!d.length){tb.innerHTML=`<tr><td colspan="10"><div class="empty"><div class="empty-ico">↓</div><div class="empty-t">Sin gastos en ${q}</div></div></td></tr>`;document.getElementById('tot-gas').innerHTML='';return;}
+  d.sort((a,b)=>{const na=parseInt((a.num||'0').replace(/\D/g,''))||0,nb=parseInt((b.num||'0').replace(/\D/g,''))||0;return nb!==na?nb-na:(b.ff||b.f||'').localeCompare(a.ff||a.f||'');});
+  tb.innerHTML=d.map(x=>`<tr>
+    <td class="cm">${fd(x.ff||x.f)}</td><td class="cm" style="color:var(--muted2);font-size:11px">${fd(x.f)}</td>
+    <td class="tm">${fmtNum(x.num)}</td><td>${cleanName(x.prov)}</td>
+    <td class="cm">${x.con||'-'}</td>
+    <td style="text-align:center">${x.blobUrl?'<a href="'+x.blobUrl+'" target="_blank" style="color:var(--blue);font-size:16px;text-decoration:none">&#128196;</a>':'<span style="color:var(--muted2)">-</span>'}</td>
+
+    <td class="cr">${fm(x.base)}</td><td class="cm">${x.ip}%</td><td class="cm">${fm(x.iva)}</td>
+    <td class="cg">${x.ret>0?'−'+fm(x.ret):'—'}</td>
+    <td><strong>${fm(x.tot)}</strong></td>
+    <td><button class="btn btn-r" onclick="del('gas',${x.id})">✕</button></td>
+  </tr>`).join('');
+  const s=k=>d.reduce((a,x)=>a+x[k],0);
+  document.getElementById('tot-gas').innerHTML=`<div class="tot-bar">
+    <div class="tot-item"><div class="tl">Base deducible <span class="info-btn" data-tip="Total de tus gastos deducibles. Se resta de tus ingresos para calcular el beneficio sobre el que pagas IRPF.">i</span></div><div class="tv cr">${fm(s('base'))}</div></div>
+    <div class="tot-item"><div class="tl">IVA soportado <span class="info-btn" data-tip="IVA que tú has pagado a tus proveedores. Lo recuperas descontándolo del IVA cobrado en el Modelo 303.">i</span></div><div class="tv" style="color:var(--blue)">${fm(s('iva'))}</div></div>
+    <div class="tot-item"><div class="tl">Retenciones M.111 <span class="info-btn" data-tip="IRPF que has retenido a tus colaboradores y debes ingresar en Hacienda con el Modelo 111.">i</span></div><div class="tv" style="color:#ffb800">${fm(s('ret'))}</div></div>
+    <div class="tot-item"><div class="tl">Total pagado</div><div class="tv">${fm(s('tot'))}</div></div>
+  </div>`;
+}
+
+// ── DASHBOARD ──
+function rDash(){
+  const c=(arr,q)=>arr.filter(x=>x.q===q).reduce((a,x)=>({base:a.base+x.base,iva:a.iva+x.iva,ret:a.ret+x.ret}),{base:0,iva:0,ret:0});
+  const i=c(S.ing,'Q1'),g=c(S.gas,'Q1');
+  const ben=i.base-g.base,m303=i.iva-g.iva,m130=Math.max(0,ben*0.20),m111=g.ret;
+  document.getElementById('k-ing').textContent=fm(i.base);
+  document.getElementById('k-gas').textContent=fm(g.base);
+  document.getElementById('k-ben').textContent=fm(ben);
+  document.getElementById('k-res').textContent=fm(ben*0.30);
+  document.getElementById('m303').textContent=fm(m303);
+  document.getElementById('m130').textContent=fm(m130);
+  document.getElementById('m111').textContent=fm(m111);
+  renderCharts(i,g,m303,m130,m111);
+}
+
+// ── CHARTS ──
+function renderCharts(i,g,m303,m130,m111){
+  // Destroy existing
+  Object.values(charts).forEach(c=>{try{c.destroy();}catch(e){}});
+  charts={};
+
+  // Bar chart: Ingresos vs Gastos
+  const ctx1=document.getElementById('chart-ing-gas');
+  if(ctx1) charts.bar=new Chart(ctx1,{
+    type:'bar',
+    data:{
+      labels:['Base ingresos','Base gastos','Beneficio','Reservar'],
+      datasets:[{
+        data:[i.base,g.base,Math.max(0,i.base-g.base),(i.base-g.base)*0.30],
+        backgroundColor:['rgba(0,230,77,0.7)','rgba(255,26,26,0.7)','rgba(0,102,255,0.7)','rgba(255,255,255,0.4)'],
+        borderColor:['#00e64d','#ff1a1a','#0066ff','#fff'],
+        borderWidth:1,borderRadius:4
+      }]
+    },
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{ticks:{color:'#666',font:{size:10}},grid:{color:'rgba(255,255,255,0.04)'}},y:{ticks:{color:'#666',font:{size:10},callback:v=>fm(v).replace(' €','€')},grid:{color:'rgba(255,255,255,0.04)'}}}}
+  });
+
+
+
+  // Line chart: monthly
+  const meses=['Ene','Feb','Mar','Abr','May','Jun','Jul','Ago','Sep','Oct','Nov','Dic'];
+  const ingMes=Array(12).fill(0);
+  const gasMes=Array(12).fill(0);
+  S.ing.forEach(x=>{const fecha=x.ff||x.f;if(fecha){const m=parseInt(fecha.split('-')[1])-1;if(m>=0&&m<12)ingMes[m]+=x.base;}});
+  S.gas.forEach(x=>{const fecha=x.ff||x.f;if(fecha){const m=parseInt(fecha.split('-')[1])-1;if(m>=0&&m<12)gasMes[m]+=x.base;}});
+  const ctx3=document.getElementById('chart-mensual');
+  if(ctx3) charts.line=new Chart(ctx3,{
+    type:'bar',
+    data:{labels:meses,datasets:[
+      {label:'Ingresos',data:ingMes,backgroundColor:'rgba(0,230,77,0.7)',borderColor:'#00e64d',borderWidth:1,borderRadius:3},
+      {label:'Gastos',data:gasMes,backgroundColor:'rgba(255,26,26,0.7)',borderColor:'#ff1a1a',borderWidth:1,borderRadius:3}
+    ]},
+    options:{responsive:true,maintainAspectRatio:false,
+      plugins:{legend:{display:true,position:'top',labels:{color:'#666',font:{size:10},boxWidth:10,padding:16}}},
+      scales:{x:{ticks:{color:'#666',font:{size:10}},grid:{color:'rgba(255,255,255,0.04)'}},y:{ticks:{color:'#666',font:{size:10},callback:v=>v===0?'0':fm(v).replace(' €','€')},grid:{color:'rgba(255,255,255,0.04)'}}}
+    }
+  });
+}
+
+// ── DECLARACIONES ──
+function rDecl(q){
+  const c=arr=>arr.filter(x=>x.q===q).reduce((a,x)=>({base:a.base+x.base,iva:a.iva+x.iva,ret:a.ret+x.ret}),{base:0,iva:0,ret:0});
+  const i=c(S.ing),g=c(S.gas);
+  const ben=i.base-g.base,m303=i.iva-g.iva,m130=Math.max(0,ben*0.20),m111=g.ret,tot=m303+m130+m111;
+  const plazos={Q1:'20 Abril 2026',Q2:'20 Julio 2026',Q3:'20 Oct 2026',Q4:'20 Ene 2027'};
+  document.getElementById('decl-body').innerHTML=`
+    ${!i.base?`<div class="alert alert-r">Sin ingresos en ${q} — añade facturas primero.</div>`:''}
+    <div class="decl-total-box">
+      <div>
+        <div class="dtb-l">Total a ingresar en Hacienda — ${q} 2026</div>
+        <div class="dtb-amount">${fm(tot)}</div>
+        <div class="dtb-deadline">Plazo: ${plazos[q]} · Modelos 303 + 130 + 111</div>
+      </div>
+      <div style="text-align:right">
+        <div style="font-size:10px;color:var(--muted)">Presenta en</div>
+        <div style="font-size:12px;font-weight:700;margin-top:4px;color:var(--blue)">sede.agenciatributaria.gob.es</div>
+        <div style="font-size:10px;color:var(--muted2);margin-top:3px">Ver guía paso a paso →</div>
+      </div>
+    </div>
+    <div class="decl-card">
+      <div class="dc-code">Modelo 303</div>
+      <div class="dc-title">Liquidación IVA — ${q} 2026 <span class="info-btn" data-tip="El IVA que cobras a tus clientes menos el que pagas a tus proveedores. La diferencia va a Hacienda.">i</span></div>
+      <div class="dc-row"><span>IVA repercutido (cobrado a clientes) <span class="dc-cas">Casilla 01</span></span><span class="dc-num neu">${fm(i.iva)}</span></div>
+      <div class="dc-row"><span>IVA soportado deducible (pagado a proveedores) <span class="dc-cas">Casilla 28</span></span><span class="dc-num neu">−${fm(g.iva)}</span></div>
+      <div class="dc-row total"><span><strong>Resultado a ingresar</strong> <span class="dc-cas">Casilla 64</span></span><span class="dc-num ${m303>=0?'pos':'neg'}">${m303>=0?fm(m303):'DEVOLUCIÓN '+fm(Math.abs(m303))}</span></div>
+    </div>
+    <div class="decl-card">
+      <div class="dc-code">Modelo 130</div>
+      <div class="dc-title">Pago fraccionado IRPF — ${q} 2026 <span class="info-btn" data-tip="Cada trimestre adelantas el 20% de tu beneficio neto. Así no te llega una factura enorme en junio.">i</span></div>
+      <div class="dc-row"><span>Ingresos netos (base imponible) <span class="dc-cas">Casilla 01</span></span><span class="dc-num neu">${fm(i.base)}</span></div>
+      <div class="dc-row"><span>Gastos deducibles <span class="dc-cas">Casilla 02</span></span><span class="dc-num neu">−${fm(g.base)}</span></div>
+      <div class="dc-row"><span>Beneficio neto <span class="dc-cas">Casilla 03</span></span><span class="dc-num neu">${fm(ben)}</span></div>
+      <div class="dc-row"><span>20% s/ beneficio <span class="dc-cas">Casilla 05</span></span><span class="dc-num neu">${fm(ben*0.20)}</span></div>
+      <div class="dc-row"><span>Retenciones ya soportadas <span class="dc-cas">Casilla 07</span></span><span class="dc-num neu">−${fm(i.ret)}</span></div>
+      <div class="dc-row total"><span><strong>Resultado a ingresar</strong> <span class="dc-cas">Casilla 20</span></span><span class="dc-num pos">${fm(m130)}</span></div>
+    </div>
+    <div class="decl-card">
+      <div class="dc-code">Modelo 111</div>
+      <div class="dc-title">Retenciones practicadas — ${q} 2026 <span class="info-btn" data-tip="El IRPF que retuviste a tus colaboradores cuando les pagaste. No es dinero tuyo — lo ingresas en su nombre.">i</span></div>
+      <div class="dc-row"><span>Retenciones practicadas a colaboradores</span><span class="dc-num neu">${fm(m111)}</span></div>
+      <div class="dc-row total"><span><strong>Resultado a ingresar</strong></span><span class="dc-num pos">${fm(m111)}</span></div>
+    </div>
+    <div class="alert alert-b" style="margin-top:12px">¿Dudas? Ve a <strong>Guía paso a paso</strong> en el menú lateral para instrucciones detalladas de cómo presentar cada modelo.</div>`;
+}
+
+// ── PDF PARSE ──
+function isDuplicate(d){if(!d.base)return false;const n=d.num?fmtNum(d.num):null;for(const x of [...S.ing,...S.gas]){const xn=x.num?fmtNum(x.num):null;if(Math.abs((x.base||0)-(d.base||0))<0.01&&(!n||!xn||n===xn))return x;}return false;}
+async function handleFiles(files,hint){
+  const validFiles = Array.from(files).filter(f=>f.type==='application/pdf');
+  if(!validFiles.length) return;
+  
+  // Remove previous confirm-all button if exists
+  const existingBtn = document.getElementById('confirm-all-btn');
+  if(existingBtn) existingBtn.remove();
+  
+  for(const f of validFiles){
+    document.getElementById('proc-bar').classList.add('show');
+    document.getElementById('proc-txt').textContent='Leyendo '+f.name+'...';
+    try{
+      // Store blob URL for viewing the original PDF
+      const blobUrl = URL.createObjectURL(f);
+      const text = await readPDF(f);
+      const d = parsePDF(text, f.name, hint);
+      d._blobUrl = blobUrl;
+      d._filename = f.name;
+      showParsed(d, f.name, hint);
+    }catch(e){
+      document.getElementById('parsed-zone').innerHTML+=`<div class="alert alert-r">Error leyendo ${f.name}: ${e.message}</div>`;
+    }
+  }
+  document.getElementById('proc-bar').classList.remove('show');
+  
+  // Add confirm-all button if there are pending cards
+  const zone = document.getElementById('parsed-zone');
+  const pendingCards = zone.querySelectorAll('.parsed-card[id^="pc_"]');
+  if(pendingCards.length > 1){
+    const allBtn = document.createElement('div');
+    allBtn.id = 'confirm-all-btn';
+    allBtn.style.cssText = 'margin-bottom:12px;display:flex;gap:10px;align-items:center;padding:14px 18px;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.1);border-radius:8px;';
+    allBtn.innerHTML = `
+      <span style="font-size:12px;color:#888;flex:1">${pendingCards.length} facturas pendientes de confirmar</span>
+      <button class="btn btn-w" onclick="confirmAll()" style="padding:9px 20px;font-size:12px">✓ Confirmar todas (${pendingCards.length})</button>
+      <button class="btn btn-g" onclick="discardAll()" style="font-size:11px">Descartar todo</button>
+    `;
+    zone.insertBefore(allBtn, zone.firstChild);
+  }
+}
+
+function confirmAll(){
+  const zone = document.getElementById('parsed-zone');
+  const cards = zone.querySelectorAll('.parsed-card[id^="pc_"]');
+  let count = 0;
+  cards.forEach(card => {
+    const id = card.id;
+    const d = window._pdfStore[id];
+    if(!d) return;
+    const tipo = d.hint;
+    const ivaCalc = d.iva || (d.base ? Math.round(d.base*(d.ivaP||21))/100 : 0);
+    const retCalc = d.ret || 0;
+    const totalCalc = d.totalCalc || (d.base ? Math.round((d.base + ivaCalc - retCalc)*100)/100 : 0);
+    // Solo guardar si tiene datos válidos (base > 0)
+    if(!d.base || d.base === 0){ card.remove(); return; }
+    if(tipo==='ingreso'){
+      S.ing.push({id:Date.now()+count,f:hoy(),num:d.num||'',cli:d.entidad||'',con:d.concepto||'',tipo:'ES',base:d.base,ip:d.ivaP||21,iva:ivaCalc,rp:0,ret:retCalc,tot:totalCalc,q:'Q1'});
+    }else{
+      S.gas.push({id:Date.now()+count,f:hoy(),num:d.num||'',prov:d.entidad||'',con:d.concepto||'',base:d.base,ip:d.ivaP||21,iva:ivaCalc,rp:0,ret:retCalc,tot:totalCalc,q:'Q1'});
+    }
+    delete window._pdfStore[id];
+    count++;
+    card.innerHTML = `<div class="alert alert-g" style="animation:fadeOut 3s forwards;margin:0">✅ Guardado — ${d._filename||'factura'}</div>`;
+    setTimeout(()=>card.remove(), 3000);
+  });
+  const btn = document.getElementById('confirm-all-btn');
+  if(btn) btn.remove();
+  save();
+}
+
+function discardAll(){
+  const zone = document.getElementById('parsed-zone');
+  zone.innerHTML = '';
+  window._pdfStore = {};
+}
+
+async function readPDF(file){
+  return new Promise((res,rej)=>{
+    const r=new FileReader();
+    r.onload=async e=>{
+      try{
+        const pdf=await pdfjsLib.getDocument({data:e.target.result}).promise;
+        let t='';
+        for(let i=1;i<=pdf.numPages;i++){
+          const p=await pdf.getPage(i);
+          const c=await p.getTextContent();
+          t+=c.items.map(x=>x.str).join(' ')+'\n';
+        }
+        res(t);
+      }catch(err){rej(err);}
+    };
+    r.readAsArrayBuffer(file);
+  });
+}
+
+function parsePDF(text,fname,hint){
+  const t=text;
+  const r={hint,raw:text};
+  const nm=(s)=>{
+    if(!s) return null;
+    let clean=String(s).trim().replace(/[€\$\s]/g,'');
+    if(!clean) return null;
+    // European: 1.234,56 or 1.234 (thousands dot)
+    if(/^\d{1,3}(\.\d{3})+(,\d+)?$/.test(clean))
+      return parseFloat(clean.replace(/\./g,'').replace(',','.'));
+    // Simple comma decimal: 120,00
+    if(/^\d+,\d{1,2}$/.test(clean))
+      return parseFloat(clean.replace(',','.'));
+    // Already dot decimal
+    return parseFloat(clean.replace(',','.'));
+  };
+
+  // ── FECHA ──
+  const fm1=t.match(/(\d{1,2})[\/\-](\d{1,2})[\/\-](20\d{2})/);
+  const fm2=t.match(/(20\d{2})[\/\-](\d{2})[\/\-](\d{2})/);
+  if(fm1)r.fecha=fm1[0];else if(fm2)r.fecha=fm2[0];
+
+  // ── NÚMERO FACTURA ──
+  // Busca patrones como "Factura Nº: 2026-0006", "número de la factura: 2026-0001", "Nº: 26.01.07", "Invoice number ZTJJCVPI-0004"
+  const fnPatterns=[
+    /[Nn][úu]mero\s*de\s*la\s*[Ff]actura[:\s]*([A-Z0-9\/\-\.]+)/,
+    /[Ff]actura\s*[Nn][ºo°]?[:.]?\s*([A-Z0-9\/\-\.]+)/,
+    /[Ii]nvoice\s*[Nn]umber[:\s]+([A-Z0-9\-]+)/i,
+    /[Nn][ºo°]\s*[Ff]actura[:\s]*([A-Z0-9\/\-\.]+)/i,
+    /[Nn][ºo°]\s*[:.]?\s*([0-9]{2,4}[\.\/\-][0-9]{2,6})/,
+    /[Ff]acturan?[:\s#]*([0-9]{4}[\/\-][0-9]+)/i,
+    /\b(INV[A-Z0-9\-]+)\b/,
+    /\b([A-Z]{2,4}[0-9\-]{5,})\b/,
+  ];
+  for(const p of fnPatterns){const m=t.match(p);if(m&&m[1]){r.num=m[1].trim();break;}}
+  // Si el número encontrado empieza con "2026-" extraer solo la parte numérica final: 2026-0006 → 0006 → pero guardamos completo
+  // El usuario quiere el número SIN el año delante si el formato es 2026-XXXX
+  if(r.num&&/^2026[-\/]/.test(r.num)){
+    r.num=r.num.replace(/^2026[-\/]/,'');
+  }
+
+  // ── BASE IMPONIBLE ──
+  const bPatterns=[
+    /[Bb]ase\s*[Ii]mponible[:\s€]*([0-9.,]+)/,
+    /[Bb]ase[:\s€]*([0-9.,]+)\s*€/,
+    /[Ss]ubtotal[:\s€\$]*([0-9.,]+)/,
+  ];
+  for(const p of bPatterns){const m=t.match(p);if(m&&m[1]){r.base=nm(m[1]);break;}}
+
+  // ── IVA ──
+  const ivPatterns=[
+    /[Ii][Vv][Aa]\s*21%[:\s€]*([0-9.,]+)/i,
+    /21%\s*[Ii][Vv][Aa][:\s€]*([0-9.,]+)/i,
+    /[Ii]mpuesto\s*[Ii][Vv][Aa][^0-9]*([0-9.,]+)/i,
+    /[Tt]ax[:\s\$€]*([0-9.,]+)/i,
+  ];
+  for(const p of ivPatterns){const m=t.match(p);if(m&&m[1]){r.iva=nm(m[1]);break;}}
+  if(r.base&&r.iva)r.ivaP=Math.round(r.iva/r.base*100);
+  else if(!r.iva&&r.base)r.ivaP=21;
+
+  // ── RETENCIÓN ──
+  const retPatterns=[
+    /[Rr]etenci[oó]n\s*\d+%\s*[Ii][Rr][Pp][Ff][:\s€−\-]*([0-9.,]+)/,
+    /[Rr]etenci[oó]n[:\s€−\-]*([0-9.,]+)/,
+    /[Ii][Rr][Pp][Ff][:\s€−\-]*([0-9.,]+)/,
+  ];
+  for(const p of retPatterns){const m=t.match(p);if(m&&m[1]){r.ret=nm(m[1]);break;}}
+
+  // ── TOTAL ──
+  // Calculamos el total correcto: base + iva - retención
+  // También intentamos extraerlo del PDF
+  const totPatterns=[
+    /[Tt]otal\s+[Ff]actura[:\s€]*([0-9.,]+)/,
+    /[Tt]otal\s+a\s+pagar[:\s€]*([0-9.,]+)/i,
+    /[Tt]otal[:\s€]*([0-9.,]+)\s*€/,
+    /[Aa]mount\s*[Pp]aid[:\s\$€]*([0-9.]+)/i,
+  ];
+  for(const p of totPatterns){const m=t.match(p);if(m&&m[1]){r.total=nm(m[1]);break;}}
+  // Si tenemos los componentes, calculamos el total correcto
+  if(r.base){
+    const ivaCalc=r.iva||(r.base*(r.ivaP||21)/100);
+    const retCalc=r.ret||0;
+    r.totalCalc=Math.round((r.base+ivaCalc-retCalc)*100)/100;
+    if(!r.total)r.total=r.totalCalc;
+  }
+
+  // ── ENTIDAD ──
+  // Strategy: find the FIRST bold/prominent name in the PDF that is NOT Pablo
+  // For Leo's invoices: "Leonardo Andrés Montenegro" appears at the very top
+  // For FMF invoices: "FMF TECHNOLOGY SL" appears in the client block
+  const noPablo=/pablo|p[eé]rez|71965715|auragencia|paseo.*olivos|treviana|de los olivos|28011/i;
+
+  // 1. First line of PDF that looks like a person/company name (not Pablo)
+  const pdfLines=t.split('\n').map(l=>l.trim()).filter(l=>l.length>3&&l.length<70);
+  
+  // Try to find the emitter: first non-address, non-number line before "Número Factura" or "Factura Nº"
+  const factNumIdx=t.search(/[Nn][uú]mero\s*[Ff]actura|[Ff]actura\s*[Nn][ºo]/);
+  const beforeFactura=factNumIdx>0?t.substring(0,factNumIdx):'';
+  
+  if(beforeFactura){
+    const candidateLines=beforeFactura.split('\n').map(l=>l.trim()).filter(l=>
+      l.length>4&&l.length<70&&
+      !noPablo.test(l)&&
+      !/^[Nn][Ii][Ff]|^CIF|^IBAN|^Tel|^Email|^\.\.|^Pag/i.test(l)&&
+      !/^\d|^[Cc]alle|^Avda|^Paseo|^C\/|Madrid|Barcelona|España/i.test(l)&&
+      !/^\.\./i.test(l)
+    );
+    if(candidateLines.length>0) r.entidad=candidateLines[0];
+  }
+  
+  // 2. Company with legal form (SL, SA, etc.) not Pablo
+  if(!r.entidad){
+    const re2=/([A-Z][A-Za-z\u00C0-\u00FF\s]+(?:SL|SA|SLU|SLL|Inc\.|LLC|O[Uu]|TECHNOLOGY|FILMS|TECH|RENTAL|DIGITAL)\b[^\n]{0,15})/g;
+    let em2;
+    while((em2=re2.exec(t))!==null){
+      const e=em2[1].trim().replace(/\s+/g,' ');
+      if(e.length>4&&e.length<80&&!noPablo.test(e)){r.entidad=e;break;}
+    }
+  }
+  
+  // 3. Fallback: first significant line not Pablo
+  if(!r.entidad){
+    for(const l of pdfLines){
+      if(!noPablo.test(l)&&!/^[Nn][Ii][Ff]|^\d|^Calle|Madrid|España|IBAN|Tel|Email/i.test(l)&&l.length>4){
+        r.entidad=l;break;
+      }
+    }
+  }
+
+  // ── CONCEPTO ──
+  // Busca la línea real del servicio, no el ruido de la tabla
+  const lines=t.split('\n').map(l=>l.trim()).filter(l=>l.length>2);
+  const isNumericLine=s=>/^[\d\s€$.,\-%\/\|]+$/.test(s);
+  let conceptoEncontrado=null;
+  // Estrategia 1: línea siguiente a cabecera de tabla "CONCEPTO ... BASE ... IVA"
+  for(let i=0;i<lines.length;i++){
+    if(/\bCONCEPTO\b/i.test(lines[i])&&/\bBASE\b|\bIVA\b|\bUDS\b/i.test(lines[i])){
+      for(let j=i+1;j<Math.min(i+6,lines.length);j++){
+        const nx=lines[j].trim();
+        if(nx&&nx.length>3&&nx.length<80&&!isNumericLine(nx)&&!/^(concepto|descripci|uds|base|iva|total|impuesto)/i.test(nx)){
+          conceptoEncontrado=nx;break;
+        }
+      }
+      if(conceptoEncontrado)break;
+    }
+  }
+  // Estrategia 2: palabras clave de servicio en línea corta limpia
+  if(!conceptoEncontrado){
+    const sw=/producci[oó]n|v[ií]deo|edici[oó]n|montaje|dise[ñn]o|marketing|gesti[oó]n|asesor[ií]a|direcci[oó]n|proyecto|servicio|honorario|suscripci[oó]n|alquiler|transporte|taxi|subscription|rental/i;
+    for(const l of lines){if(sw.test(l)&&!isNumericLine(l)&&l.length<80){conceptoEncontrado=l;break;}}
+  }
+  // Estrategia 3: fallback texto tras "Concepto:"
+  if(!conceptoEncontrado){
+    const cm=t.match(/[Cc]oncepto[:\s]+([^\n€$\d]{4,70})/m);
+    if(cm&&cm[1]&&cm[1].trim().length>3)conceptoEncontrado=cm[1].trim();
+  }
+  if(conceptoEncontrado){
+    r.concepto=conceptoEncontrado.replace(/\s+/g,' ').replace(/[|\\]/g,'').trim().substring(0,80);
+  }
+
+  return r;
+}
+
+// Global store for parsed PDF data
+window._pdfStore = window._pdfStore || {};
+window._pdfBlobs = window._pdfBlobs || {};
+
+function showParsed(d,fname,hint){
+  const id='pc_'+Date.now();
+  d.hint=hint;
+  window._pdfStore[id]=d;
+  const tipo=hint,color=tipo==='ingreso'?'var(--green)':'var(--red)';
+  const hasData=d.base&&d.base>0;
+  const ivaC=d.iva||(d.base?Math.round(d.base*(d.ivaP||21))/100:0),retC=d.ret||0;
+  const totC=d.base?Math.round((d.base+ivaC-retC)*100)/100:0;
+  const ffV=parseFechaPDF(d.fecha||'');
+  const rpV=d.rp||(d.base&&retC?Math.round(retC/d.base*100*10)/10:0);
+  const vB=d._blobUrl?`<button class="btn btn-blue" onclick="window.open('${d._blobUrl}','_blank')" style="font-size:11px">&#128065; Ver PDF</button>`:'';
+  document.getElementById('parsed-zone').innerHTML+=`
+  <div class="parsed-card" id="${id}" style="${hasData?'':'opacity:0.65;border-color:rgba(255,184,0,0.2)'}">
+    <div class="pc-hd">
+      <div class="pc-file">&#128196; ${fname}${!hasData?'<span style="margin-left:8px;font-size:9px;font-weight:700;background:rgba(255,184,0,0.15);color:#ffb800;border:1px solid rgba(255,184,0,0.3);padding:2px 8px;border-radius:8px">&#9888; REVISAR</span>':''}</div>
+      <div class="pc-ok" style="color:${color}">${tipo==='ingreso'?'&#8679; INGRESO':'&#8681; GASTO'} &#8212; edita si es necesario y confirma</div>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px">
+      <div class="fl"><label>${tipo==='ingreso'?'Cliente':'Proveedor'}</label>
+        <input type="text" id="${id}_ent" value="${(d.entidad||'').replace(/"/g,'&quot;')}" style="font-size:12px">
+      </div>
+      <div class="fl"><label>N&#186; Factura</label>
+        <input type="text" id="${id}_num" value="${fmtNum(d.num||'')}" style="font-size:12px;font-family:monospace">
+      </div>
+      <div class="fl"><label>Concepto</label>
+        <input type="text" id="${id}_con" value="${(d.concepto||'').replace(/"/g,'&quot;')}" style="font-size:12px">
+      </div>
+      <div class="fl"><label>Fecha factura</label>
+        <input type="date" id="${id}_ff" value="${ffV}" style="font-size:12px">
+      </div>
+      <div class="fl"><label>Base imponible &#8364;</label>
+        <input type="number" id="${id}_base" value="${d.base||0}" oninput="rcP('${id}')" style="font-size:12px">
+      </div>
+      <div class="fl"><label>IVA %</label>
+        <select id="${id}_ivap" onchange="rcP('${id}')" style="font-size:12px">
+          <option value="21" ${(d.ivaP||21)==21?'selected':''}>21%</option>
+          <option value="10" ${(d.ivaP||21)==10?'selected':''}>10%</option>
+          <option value="0" ${(d.ivaP||21)==0?'selected':''}>0%</option>
+        </select>
+      </div>
+      <div class="fl"><label>Retenci&#243;n %</label>
+        <input type="number" id="${id}_ret" value="${rpV}" oninput="rcP('${id}')" style="font-size:12px" min="0" max="25">
+      </div>
+      <div class="fl"><label>Trimestre</label>
+        <select id="${id}_q" style="font-size:12px">
+          <option value="Q1" selected>Q1 2026</option>
+          <option value="Q2">Q2 2026</option>
+          <option value="Q3">Q3 2026</option>
+          <option value="Q4">Q4 2026</option>
+        </select>
+      </div>
+      <div style="grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;border-top:1px solid var(--border);padding-top:10px;margin-top:2px">
+        <span style="font-size:11px;color:var(--muted)">Total calculado:</span>
+        <span id="${id}_tot" style="font-size:22px;font-weight:700;color:var(--green)">${fm(totC)}</span>
+      </div>
+    </div>
+    <div class="pc-actions">
+      ${vB}
+      <button class="btn btn-w" onclick="confirmPDF('${id}','${tipo}')">&#10003; Confirmar y guardar en ${tipo==='ingreso'?'Ingresos':'Gastos'}</button>
+      <button class="btn btn-g" onclick="document.getElementById('${id}').remove();delete window._pdfStore['${id}']">Descartar</button>
+    </div>
+  </div>`;
+}
+
+function rcP(id){
+  const base=parseFloat(document.getElementById(id+'_base')?.value)||0;
+  const ivap=parseFloat(document.getElementById(id+'_ivap')?.value)||0;
+  const retp=parseFloat(document.getElementById(id+'_ret')?.value)||0;
+  const iva=Math.round(base*ivap)/100;
+  const ret=Math.round(base*retp)/100;
+  const tot=Math.round((base+iva-ret)*100)/100;
+  const el=document.getElementById(id+'_tot');
+  if(el)el.textContent=tot.toLocaleString('es-ES',{minimumFractionDigits:2})+' €';
+}
+
+function confirmPDF(cardId,tipo){
+  const d=window._pdfStore[cardId];
+  if(!d){alert('Error: datos no encontrados.');return;}
+  // Validate that base > 0 (user may have filled it manually)
+  const baseVal=parseFloat(document.getElementById(cardId+'_base')?.value)||0;
+  if(baseVal<=0){
+    alert('Por favor introduce la base imponible antes de confirmar.');
+    document.getElementById(cardId+'_base')?.focus();
+    return;
+  }
+  const ent  =document.getElementById(cardId+'_ent')?.value||d.entidad||'';
+  const num  =document.getElementById(cardId+'_num')?.value||d.num||'';
+  const con  =document.getElementById(cardId+'_con')?.value||d.concepto||'';
+  const ffV  =document.getElementById(cardId+'_ff')?.value||parseFechaPDF(d.fecha||'');
+  const base =parseFloat(document.getElementById(cardId+'_base')?.value)||d.base||0;
+  const ivap =parseFloat(document.getElementById(cardId+'_ivap')?.value)||d.ivaP||21;
+  const retp =parseFloat(document.getElementById(cardId+'_ret')?.value)||d.rp||0;
+  const q    =document.getElementById(cardId+'_q')?.value||'Q1';
+  const iva  =Math.round(base*ivap)/100;
+  const ret  =Math.round(base*retp)/100;
+  const tot  =Math.round((base+iva-ret)*100)/100;
+  if(tipo==='ingreso'){
+    S.ing.push({id:Date.now(),f:hoy(),ff:ffV,num:fmtNum(num),cli:cleanName(ent),con,
+      tipo:'ES',base,ip:ivap,iva,rp:retp,ret,tot,q,blobUrl:d._blobUrl||''});
+  }else{
+    S.gas.push({id:Date.now(),f:hoy(),ff:ffV,num:fmtNum(num),prov:cleanName(ent),con,
+      base,ip:ivap,iva,rp:retp,ret,tot,q,blobUrl:d._blobUrl||''});
+  }
+  delete window._pdfStore[cardId];
+  save();
+  const cd=document.getElementById(cardId);
+  if(cd){
+    cd.innerHTML=`<div class="alert alert-g" style="margin:0">&#10003; Guardado en ${tipo==='ingreso'?'Ingresos':'Gastos'} &#8212; ${q}</div>`;
+    setTimeout(()=>{if(document.getElementById(cardId))cd.remove();},3000);
+  }
+  const rem=document.getElementById('parsed-zone')?.querySelectorAll('.parsed-card[id^="pc_"]').length||0;
+  const ab=document.getElementById('confirm-all-btn');
+  if(ab&&rem<=1)ab.remove();
+}
+
+// ── FACTURA GENERATOR ──
+function prevFact(){
+  const num=v('f-num')||'2026-001';
+  const fecha=v('f-fecha')||hoy();
+  const cn=v('f-cn')||'—';
+  const cnif=v('f-cnif');
+  const cdir=v('f-cdir');
+  const con=v('f-con')||'Servicios profesionales';
+  const desc=v('f-desc');
+  const base=parseFloat(v('f-base'))||0;
+  const ip=parseFloat(v('f-iva'))||21;
+  const rp=parseFloat(v('f-ret'))||15;
+  const iva=Math.round(base*ip)/100;
+  const ret=Math.round(base*rp)/100;
+  const tot=Math.round((base+iva-ret)*100)/100;
+  document.getElementById('fact-preview').innerHTML=`
+    <div class="fp-top">
+      <div><div style="line-height:1.2"><div style="font-size:18px;font-weight:700;letter-spacing:0.04em">VÉLIZ</div><div style="font-size:8px;font-weight:700;letter-spacing:0.22em;color:#aaa">ASESOR.IA</div><div style="font-size:11px;color:#555;margin-top:3px">Pablo Pérez García</div></div></div>
+      <div class="fp-meta"><strong>FACTURA Nº ${num}</strong><br>${fecha}<br>Transferencia bancaria</div>
+    </div>
+    <div class="fp-divider"></div>
+    <div class="fp-parties">
+      <div><div class="fp-pl">Emisor</div><div class="fp-pn">Pablo Pérez García</div><div class="fp-pi">NIF: 71965715A<br>Paseo de los Olivos 64, 4ºB<br>28011 Madrid<br>pabloveliz@auragencia.es</div></div>
+      <div><div class="fp-pl">Cliente</div><div class="fp-pn">${cn}</div><div class="fp-pi">${cnif?'NIF: '+cnif+'<br>':''}${cdir}</div></div>
+    </div>
+    <table class="fp-items">
+      <thead><tr><th>Descripción</th><th style="text-align:right">Base</th><th style="text-align:right">IVA</th><th style="text-align:right">Total</th></tr></thead>
+      <tbody><tr>
+        <td>${con}${desc?'<br><span style="font-size:9px;color:#888">'+desc+'</span>':''}</td>
+        <td style="text-align:right;font-size:11px">${fm(base)}</td>
+        <td style="text-align:right;font-size:11px">${fm(iva)}</td>
+        <td style="text-align:right;font-size:11px;font-weight:700">${fm(base+iva)}</td>
+      </tr></tbody>
+    </table>
+    <div class="fp-tots">
+      <div class="fp-tr"><span>Base imponible</span><span>${fm(base)}</span></div>
+      <div class="fp-tr"><span>IVA (${ip}%)</span><span>${fm(iva)}</span></div>
+      ${rp>0?`<div class="fp-tr"><span>Retención IRPF (${rp}%)</span><span style="color:#cc0000">−${fm(ret)}</span></div>`:''}
+      <div class="fp-tr final"><span>TOTAL</span><span>${fm(tot)}</span></div>
+    </div>
+    <div class="fp-foot">Gracias por su confianza<div class="fp-iban">IBAN: ES05 3059 0024 8128 2729 3412</div></div>`;
+}
+
+function genPDF(){
+  const {jsPDF}=window.jspdf;
+  const doc=new jsPDF();
+  const num=v('f-num')||'2026-001';
+  const fecha=v('f-fecha');
+  const cn=v('f-cn')||'Cliente';
+  const cnif=v('f-cnif');
+  const cdir=v('f-cdir');
+  const con=v('f-con')||'Servicios';
+  const desc=v('f-desc');
+  const base=parseFloat(v('f-base'))||0;
+  const ip=parseFloat(v('f-iva'))||21;
+  const rp=parseFloat(v('f-ret'))||15;
+  const iva=Math.round(base*ip)/100;
+  const ret=Math.round(base*rp)/100;
+  const tot=Math.round((base+iva-ret)*100)/100;
+
+  // Header
+  doc.setFontSize(20);doc.setFont('helvetica','bold');
+  doc.text('VELIZ / ASESOR.IA',20,22);
+  doc.setFontSize(9);doc.setFont('helvetica','normal');doc.setTextColor(100);
+  doc.text('Pablo Pérez García · NIF: 71965715A',20,29);
+  doc.text('Paseo de los Olivos 64, 4ºB · 28011 Madrid · pabloveliz@auragencia.es',20,34);
+  doc.text('IBAN: ES05 3059 0024 8128 2729 3412',20,39);
+  doc.setFontSize(13);doc.setFont('helvetica','bold');doc.setTextColor(0);
+  doc.text('FACTURA Nº '+num,190,22,{align:'right'});
+  doc.setFontSize(9);doc.setFont('helvetica','normal');doc.setTextColor(80);
+  doc.text(fecha,190,28,{align:'right'});
+  doc.setDrawColor(200);doc.line(20,44,190,44);
+
+  // Cliente
+  doc.setFontSize(8);doc.setFont('helvetica','bold');doc.setTextColor(150);doc.text('CLIENTE',20,52);
+  doc.setFont('helvetica','bold');doc.setFontSize(11);doc.setTextColor(0);doc.text(cn,20,59);
+  doc.setFont('helvetica','normal');doc.setFontSize(9);doc.setTextColor(80);
+  if(cnif)doc.text('NIF: '+cnif,20,65);
+  if(cdir)doc.text(cdir,20,70);
+
+  // Tabla
+  doc.setFillColor(240);doc.rect(20,82,170,8,'F');
+  doc.setFont('helvetica','bold');doc.setFontSize(8);doc.setTextColor(80);
+  doc.text('DESCRIPCIÓN',22,87.5);doc.text('BASE',132,87.5,{align:'right'});doc.text('IVA',157,87.5,{align:'right'});doc.text('TOTAL',188,87.5,{align:'right'});
+  doc.setFont('helvetica','normal');doc.setFontSize(10);doc.setTextColor(0);
+  doc.text(con,22,99);
+  if(desc){doc.setFontSize(8);doc.setTextColor(100);doc.text(desc,22,105);}
+  doc.text(fm(base),132,99,{align:'right'});doc.text(fm(iva),157,99,{align:'right'});doc.text(fm(base+iva),188,99,{align:'right'});
+
+  // Totales
+  let y=112;
+  doc.setDrawColor(200);doc.line(130,y,190,y);y+=5;
+  doc.setFontSize(8);doc.setTextColor(100);
+  doc.text('Base imponible:',132,y+5);doc.text(fm(base),188,y+5,{align:'right'});y+=8;
+  doc.text('IVA ('+ip+'%):',132,y+5);doc.text(fm(iva),188,y+5,{align:'right'});y+=8;
+  if(rp>0){doc.setTextColor(180,0,0);doc.text('Retención IRPF ('+rp+'%):',132,y+5);doc.text('−'+fm(ret),188,y+5,{align:'right'});y+=8;}
+  doc.setDrawColor(0);doc.line(130,y+2,190,y+2);
+  doc.setFont('helvetica','bold');doc.setFontSize(12);doc.setTextColor(0);doc.text('TOTAL:',132,y+10);doc.text(fm(tot),188,y+10,{align:'right'});
+
+  // Footer
+  doc.setFont('helvetica','normal');doc.setFontSize(7);doc.setTextColor(170);
+  doc.text('mIAsesoría · Pablo Pérez García · NIF: 71965715A · IBAN: ES05 3059 0024 8128 2729 3412',105,275,{align:'center'});
+  const blob=doc.output('blob');window._lastPDF=URL.createObjectURL(blob);
+  doc.save('Factura_'+num+'_'+cn.replace(/\s+/g,'_')+'.pdf');
+}
+
+function limpiarFactura(){['f-num','f-cn','f-cnif','f-cdir','f-con','f-base','f-desc'].forEach(id=>{const el=document.getElementById(id);if(el)el.value='';});document.getElementById('f-iva').value='21';document.getElementById('f-ret').value='15';document.getElementById('f-fecha').value=hoy();prevFact();}
+function saveAsIngreso(){
+  const base=parseFloat(v('f-base'))||0;
+  const ip=parseFloat(v('f-iva'))||21;
+  const rp=parseFloat(v('f-ret'))||15;
+  const iva=Math.round(base*ip)/100;
+  const ret=Math.round(base*rp)/100;
+  S.ing.push({id:Date.now(),f:v('f-fecha')||hoy(),num:v('f-num'),cli:v('f-cn'),con:v('f-con'),tipo:'ES',base,ip,iva,rp,ret,tot:Math.round((base+iva-ret)*100)/100,q:'Q1'});
+  save();alert('✅ Guardado en Ingresos Q1');
+}
+
+// ── MODALES ──
+function openM(t){
+  const d=hoy();
+  if(t==='ingreso'){document.getElementById('i-f').value=d;document.getElementById('i-q').value=Q.ing||'Q1';}
+  if(t==='gasto'){document.getElementById('g-f').value=d;document.getElementById('g-q').value=Q.gas||'Q1';}
+  document.getElementById('m-'+t).classList.add('open');
+}
+function closeM(t){document.getElementById('m-'+t).classList.remove('open');}
+document.querySelectorAll('.overlay').forEach(o=>o.addEventListener('click',e=>{if(e.target===o)o.classList.remove('open');}));
+
+function cI(){
+  const b=parseFloat(document.getElementById('i-b').value)||0,t=document.getElementById('i-t').value,r=parseFloat(document.getElementById('i-r').value)||0;
+  const ip=t==='ES'?21:0,iv=b*ip/100,ret=b*r/100;
+  document.getElementById('ci-b').textContent=fm(b);document.getElementById('ci-iv').textContent=fm(iv);
+  document.getElementById('ci-r').textContent='−'+fm(ret);document.getElementById('ci-t').textContent=fm(b+iv-ret);
+}
+function cG(){
+  const b=parseFloat(document.getElementById('g-b').value)||0,ip=parseFloat(document.getElementById('g-iv').value)||0,r=parseFloat(document.getElementById('g-r').value)||0;
+  const iv=b*ip/100,ret=b*r/100;
+  document.getElementById('cg-b').textContent=fm(b);document.getElementById('cg-iv').textContent=fm(iv);
+  document.getElementById('cg-r').textContent='−'+fm(ret);document.getElementById('cg-t').textContent=fm(b+iv-ret);
+}
+function sI(){
+  const b=parseFloat(document.getElementById('i-b').value)||0,t=document.getElementById('i-t').value,r=parseFloat(document.getElementById('i-r').value)||0;
+  const ip=t==='ES'?21:0,iv=Math.round(b*ip)/100,ret=Math.round(b*r)/100;
+  S.ing.push({id:Date.now(),f:document.getElementById('i-f').value,num:document.getElementById('i-n').value,cli:document.getElementById('i-c').value,con:document.getElementById('i-con').value,tipo:t,base:b,ip,iva:iv,rp:r,ret,tot:Math.round((b+iv-ret)*100)/100,q:document.getElementById('i-q').value});
+  closeM('ingreso');save();
+}
+function sG(){
+  const b=parseFloat(document.getElementById('g-b').value)||0,ip=parseFloat(document.getElementById('g-iv').value)||0,r=parseFloat(document.getElementById('g-r').value)||0;
+  const iv=Math.round(b*ip)/100,ret=Math.round(b*r)/100;
+  S.gas.push({id:Date.now(),f:document.getElementById('g-f').value,num:document.getElementById('g-n').value,prov:document.getElementById('g-p').value,con:document.getElementById('g-con').value,base:b,ip,iva:iv,rp:r,ret,tot:Math.round((b+iv-ret)*100)/100,q:document.getElementById('g-q').value});
+  closeM('gasto');save();
+}
+function del(t,id){if(!confirm('¿Eliminar?'))return;S[t]=S[t].filter(x=>x.id!==id);save();}
+
+// ── UTILS ──
+function rcP(id){const base=parseFloat(document.getElementById(id+'_base')?.value)||0,ivap=parseFloat(document.getElementById(id+'_ivap')?.value)||0,retp=parseFloat(document.getElementById(id+'_ret')?.value)||0;const el=document.getElementById(id+'_tot');if(el)el.textContent=(Math.round((base+Math.round(base*ivap)/100-Math.round(base*retp)/100)*100)/100).toLocaleString('es-ES',{minimumFractionDigits:2})+' €';}
+const fm=n=>(Math.round(n*100)/100).toLocaleString('es-ES',{minimumFractionDigits:2,maximumFractionDigits:2})+' €';
+const fmtNum=n=>{if(!n||n==='-'||n==='—')return'—';let s=String(n).trim().replace(/^20\d{2}[-\/]/,'');const d=s.replace(/\D/g,'');if(d.length>0)return String(parseInt(d,10)).padStart(4,'0');return s;};
+const cleanName=n=>{if(!n)return'-';return String(n).replace(/^[Ff]actura[:\s]+20\d{2}[-\/]\d+\s*/,'').replace(/^[Ff]actura[:\s]+/,'').replace(/\s+(?:Calle|C\/|Avda|Paseo)\s+.*/i,'').trim()||n;};
+function parseFechaPDF(s){if(!s)return'';let m=s.match(/(\d{1,2})[\/-](\d{1,2})[\/-](20\d{2})/);if(m)return m[3]+'-'+m[2].padStart(2,'0')+'-'+m[1].padStart(2,'0');m=s.match(/(20\d{2})[\/-](\d{2})[\/-](\d{2})/);if(m)return m[1]+'-'+m[2]+'-'+m[3];return'';}
+function exportarDatos(){
+  const json=JSON.stringify({veliz:true,v:1,ts:new Date().toISOString(),data:S},null,2);
+  const blob=new Blob([json],{type:'application/json'});
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(blob);
+  a.download='VelizAsesoria_backup_'+new Date().toISOString().slice(0,10)+'.json';
+  a.click();
+}
+
+function importarDatos(input){
+  const file=input.files[0];if(!file)return;
+  const r=new FileReader();
+  r.onload=e=>{
+    try{
+      const parsed=JSON.parse(e.target.result);
+      if(!parsed.veliz||!parsed.data||!parsed.data.ing||!parsed.data.gas){
+        alert('Archivo no válido. Usa un backup exportado desde Asesor.ia Véliz.');return;
+      }
+      if(!confirm('¿Importar estos datos? Se reemplazarán los datos actuales.\n\nIngresos: '+parsed.data.ing.length+' facturas\nGastos: '+parsed.data.gas.length+' facturas'))return;
+      S=parsed.data;
+      store.set(KEY,JSON.stringify(S));
+      refresh();
+      alert('✅ Datos importados correctamente.');
+    }catch(err){alert('Error al leer el archivo: '+err.message);}
+  };
+  r.readAsText(file);
+  input.value='';
+}
+
+const fd=f=>{if(!f)return'—';const p=f.split('-');return p.length===3?p[2]+'/'+p[1]+'/'+p[0]:f;};
+const v=id=>document.getElementById(id)?.value||'';
+const hoy=()=>new Date().toISOString().split('T')[0];
+function refresh(){rDash();rIng(Q.ing);rGas(Q.gas);}
+
+// ── INIT ──
+init();rDash();
+document.getElementById('f-fecha').value=hoy();
+</script>
+</body>
+</html>
